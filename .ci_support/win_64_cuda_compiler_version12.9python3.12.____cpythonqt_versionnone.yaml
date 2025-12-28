@@ -9,7 +9,7 @@ channel_targets:
 cuda_compiler:
 - cuda-nvcc
 cuda_compiler_version:
-- 12.9.1
+- '12.9'
 cudnn:
 - '9'
 cxx_compiler:
@@ -55,13 +55,13 @@ pin_run_as_build:
     min_pin: x.x
     max_pin: x.x
 python:
-- 3.11.* *_cpython
+- 3.12.* *_cpython
 qt:
 - '5.15'
 qt6_main:
 - '6.10'
 qt_version:
-- '6'
+- none
 target_platform:
 - win-64
 zlib:
