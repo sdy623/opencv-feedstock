@@ -8,30 +8,79 @@ jobs:
     vmImage: windows-2022
   strategy:
     matrix:
-      win_64_python3.10.____cpythonqt_version6:
-        CONFIG: win_64_python3.10.____cpythonqt_version6
+      win_64_cuda_compiler_version12.8.1python3.10.____cpythonqt_version6:
+        CONFIG: win_64_cuda_compiler_version12.8.1python3.10.____cpythonqt_version6
         UPLOAD_PACKAGES: 'True'
-      win_64_python3.10.____cpythonqt_versionnone:
-        CONFIG: win_64_python3.10.____cpythonqt_versionnone
+      win_64_cuda_compiler_version12.8.1python3.10.____cpythonqt_versionnone:
+        CONFIG: win_64_cuda_compiler_version12.8.1python3.10.____cpythonqt_versionnone
         UPLOAD_PACKAGES: 'True'
-      win_64_python3.11.____cpythonqt_version6:
-        CONFIG: win_64_python3.11.____cpythonqt_version6
+      win_64_cuda_compiler_version12.8.1python3.11.____cpythonqt_version6:
+        CONFIG: win_64_cuda_compiler_version12.8.1python3.11.____cpythonqt_version6
         UPLOAD_PACKAGES: 'True'
-      win_64_python3.11.____cpythonqt_versionnone:
-        CONFIG: win_64_python3.11.____cpythonqt_versionnone
+      win_64_cuda_compiler_version12.8.1python3.11.____cpythonqt_versionnone:
+        CONFIG: win_64_cuda_compiler_version12.8.1python3.11.____cpythonqt_versionnone
         UPLOAD_PACKAGES: 'True'
-      win_64_python3.12.____cpythonqt_version6:
-        CONFIG: win_64_python3.12.____cpythonqt_version6
+      win_64_cuda_compiler_version12.8.1python3.12.____cpythonqt_version6:
+        CONFIG: win_64_cuda_compiler_version12.8.1python3.12.____cpythonqt_version6
         UPLOAD_PACKAGES: 'True'
-      win_64_python3.12.____cpythonqt_versionnone:
-        CONFIG: win_64_python3.12.____cpythonqt_versionnone
+      win_64_cuda_compiler_version12.8.1python3.12.____cpythonqt_versionnone:
+        CONFIG: win_64_cuda_compiler_version12.8.1python3.12.____cpythonqt_versionnone
         UPLOAD_PACKAGES: 'True'
-      win_64_python3.13.____cp313qt_version6:
-        CONFIG: win_64_python3.13.____cp313qt_version6
+      win_64_cuda_compiler_version12.8.1python3.13.____cp313qt_version6:
+        CONFIG: win_64_cuda_compiler_version12.8.1python3.13.____cp313qt_version6
         UPLOAD_PACKAGES: 'True'
-      win_64_python3.13.____cp313qt_versionnone:
-        CONFIG: win_64_python3.13.____cp313qt_versionnone
+      win_64_cuda_compiler_version12.8.1python3.13.____cp313qt_versionnone:
+        CONFIG: win_64_cuda_compiler_version12.8.1python3.13.____cp313qt_versionnone
         UPLOAD_PACKAGES: 'True'
+      win_64_cuda_compiler_version12.9.1python3.10.____cpythonqt_version6:
+        CONFIG: win_64_cuda_compiler_version12.9.1python3.10.____cpythonqt_version6
+        UPLOAD_PACKAGES: 'True'
+      win_64_cuda_compiler_version12.9.1python3.10.____cpythonqt_versionnone:
+        CONFIG: win_64_cuda_compiler_version12.9.1python3.10.____cpythonqt_versionnone
+        UPLOAD_PACKAGES: 'True'
+      win_64_cuda_compiler_version12.9.1python3.11.____cpythonqt_version6:
+        CONFIG: win_64_cuda_compiler_version12.9.1python3.11.____cpythonqt_version6
+        UPLOAD_PACKAGES: 'True'
+      win_64_cuda_compiler_version12.9.1python3.11.____cpythonqt_versionnone:
+        CONFIG: win_64_cuda_compiler_version12.9.1python3.11.____cpythonqt_versionnone
+        UPLOAD_PACKAGES: 'True'
+      win_64_cuda_compiler_version12.9.1python3.12.____cpythonqt_version6:
+        CONFIG: win_64_cuda_compiler_version12.9.1python3.12.____cpythonqt_version6
+        UPLOAD_PACKAGES: 'True'
+      win_64_cuda_compiler_version12.9.1python3.12.____cpythonqt_versionnone:
+        CONFIG: win_64_cuda_compiler_version12.9.1python3.12.____cpythonqt_versionnone
+        UPLOAD_PACKAGES: 'True'
+      win_64_cuda_compiler_version12.9.1python3.13.____cp313qt_version6:
+        CONFIG: win_64_cuda_compiler_version12.9.1python3.13.____cp313qt_version6
+        UPLOAD_PACKAGES: 'True'
+      win_64_cuda_compiler_version12.9.1python3.13.____cp313qt_versionnone:
+        CONFIG: win_64_cuda_compiler_version12.9.1python3.13.____cp313qt_versionnone
+        UPLOAD_PACKAGES: 'True'
+      win_64_cuda_compiler_versionnonepython3.10.____cpythonqt_version6:
+        CONFIG: win_64_cuda_compiler_versionnonepython3.10.____cpythonqt_version6
+        UPLOAD_PACKAGES: 'True'
+      win_64_cuda_compiler_versionnonepython3.10.____cpythonqt_versionnone:
+        CONFIG: win_64_cuda_compiler_versionnonepython3.10.____cpythonqt_versionnone
+        UPLOAD_PACKAGES: 'True'
+      win_64_cuda_compiler_versionnonepython3.11.____cpythonqt_version6:
+        CONFIG: win_64_cuda_compiler_versionnonepython3.11.____cpythonqt_version6
+        UPLOAD_PACKAGES: 'True'
+      win_64_cuda_compiler_versionnonepython3.11.____cpythonqt_versionnone:
+        CONFIG: win_64_cuda_compiler_versionnonepython3.11.____cpythonqt_versionnone
+        UPLOAD_PACKAGES: 'True'
+      win_64_cuda_compiler_versionnonepython3.12.____cpythonqt_version6:
+        CONFIG: win_64_cuda_compiler_versionnonepython3.12.____cpythonqt_version6
+        UPLOAD_PACKAGES: 'True'
+      win_64_cuda_compiler_versionnonepython3.12.____cpythonqt_versionnone:
+        CONFIG: win_64_cuda_compiler_versionnonepython3.12.____cpythonqt_versionnone
+        UPLOAD_PACKAGES: 'True'
+      win_64_cuda_compiler_versionnonepython3.13.____cp313qt_version6:
+        CONFIG: win_64_cuda_compiler_versionnonepython3.13.____cp313qt_version6
+        UPLOAD_PACKAGES: 'True'
+      win_64_cuda_compiler_versionnonepython3.13.____cp313qt_versionnone:
+        CONFIG: win_64_cuda_compiler_versionnonepython3.13.____cp313qt_versionnone
+        UPLOAD_PACKAGES: 'True'
+    maxParallel: 20
   timeoutInMinutes: 360
   variables:
     CONDA_BLD_PATH: D:\\bld\\
