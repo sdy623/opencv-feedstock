@@ -63,7 +63,8 @@ source:
 build:
   number: {{ build }}
   string: headless_py{{ PY_VER_MAJOR }}{{ PY_VER_MINOR }}h{{ PKG_HASH }}_{{ PKG_BUILDNUM }}  # [qt_version == "none"]
-  string: qt{{ qt_version }}_py{{ PY_VER_MAJOR }}{{ PY_VER_MINOR }}h{{ PKG_HASH }}_{{ PKG_BUILDNUM }}  # [qt_version != "none"]
+  string: cuda{{ cuda_compiler_version }}_qt{{ qt_version }}_py{{ PY_VER_MAJOR }}{{ PY_VER_MINOR }}h{{ PKG_HASH }}_{{ PKG_BUILDNUM }}  # [qt_version != "none" and cuda_compiler_version != "None"]
+  string: qt{{ qt_version }}_py{{ PY_VER_MAJOR }}{{ PY_VER_MINOR }}h{{ PKG_HASH }}_{{ PKG_BUILDNUM }}  # [qt_version != "none" and cuda_compiler_version == "None"]
   run_exports:
     # https://abi-laboratory.pro/index.php?view=timeline&l=opencv
     # Things seem to change every patch versions, mostly the dnn module
@@ -74,6 +75,16 @@ build:
 
 requirements:
   build:
+    - cuda-toolkit={{ cuda_compiler_version }}     # [cuda_compiler_version != "None"]
+    - cuda-version={{ cuda_compiler_version }}     # [cuda_compiler_version != "None"]
+    - cuda-nvcc={{ cuda_compiler_version }}        # [cuda_compiler_version != "None"]
+    - cuda-cudart-dev={{ cuda_compiler_version }}  # [cuda_compiler_version != "None"]
+    - cuda-compiler={{ cuda_compiler_version }}    # [cuda_compiler_version != "None"]
+    - libcublas-dev                                # [cuda_compiler_version != "None"]
+    - libcufft-dev                                 # [cuda_compiler_version != "None"]
+    - libcusparse-dev                              # [cuda_compiler_version != "None"]
+    - libnpp-dev                                   # [cuda_compiler_version != "None"]
+    - libnvjpeg-dev                                # [cuda_compiler_version != "None"]
     - python                                 # [build_platform != target_platform]
     - cross-python_{{ target_platform }}     # [build_platform != target_platform]
     - numpy                                  # [build_platform != target_platform]
@@ -90,6 +101,22 @@ requirements:
     - {{ compiler('c') }}
     - {{ compiler('cxx') }}
   host:
+    - cuda-toolkit={{ cuda_compiler_version }}     # [cuda_compiler_version != "None"]
+    - cuda-version={{ cuda_compiler_version }}     # [cuda_compiler_version != "None"]
+    - cuda-cudart={{ cuda_compiler_version }}      # [cuda_compiler_version != "None"]
+    - cuda-cudart-dev={{ cuda_compiler_version }}  # [cuda_compiler_version != "None"]
+    - cuda-nvcc={{ cuda_compiler_version }}        # [cuda_compiler_version != "None"]
+    - cudnn                                        # [cuda_compiler_version != "None"]
+    - libcublas                                    # [cuda_compiler_version != "None"]
+    - libcublas-dev                                # [cuda_compiler_version != "None"]
+    - libcufft                                     # [cuda_compiler_version != "None"]
+    - libcufft-dev                                 # [cuda_compiler_version != "None"]
+    - libcusparse                                  # [cuda_compiler_version != "None"]
+    - libcusparse-dev                              # [cuda_compiler_version != "None"]
+    - libnpp                                       # [cuda_compiler_version != "None"]
+    - libnpp-dev                                   # [cuda_compiler_version != "None"]
+    - libnvjpeg                                    # [cuda_compiler_version != "None"]
+    - libnvjpeg-dev                                # [cuda_compiler_version != "None"]
     - libgl-devel                        # [linux and (qt_version == 5 or qt_version == 6)]
     - libegl-devel                       # [linux and (qt_version == 5 or qt_version == 6)]
     - python
@@ -228,15 +255,21 @@ outputs:
         - cv2.freetype
       files:
         - run_py_test.py
+        - run_cuda_test.py
         - color_palette_alpha.png
         - test_1_c1.jpg
       source_files:
         - test.avi
       commands:
         - python run_py_test.py
+        # Run CUDA tests if CUDA was enabled in the build
+        - python run_cuda_test.py  # [cuda_compiler_version != "None"]
         - if [[ $($PYTHON -c 'import cv2; print(cv2.__version__)') != $PKG_VERSION ]]; then exit 1; fi  # [unix]
         - python -c "import cv2; assert 'Unknown' not in cv2.videoio_registry.getBackendName(cv2.CAP_V4L)"  # [linux]
         - python -c "import cv2, re; assert re.search('Lapack:\s+YES', cv2.getBuildInformation())"
+        # Verify CUDA support was compiled in (if CUDA build)
+        - python -c "import cv2; assert 'CUDA' in cv2.getBuildInformation()"  # [cuda_compiler_version != "None"]
+        - python -c "import cv2; print('CUDA devices:', cv2.cuda.getCudaEnabledDeviceCount())"  # [cuda_compiler_version != "None"]
         - pip check
         - pip list
         - test $(pip list | grep "opencv-python " | wc -l) -eq 1           # [unix]

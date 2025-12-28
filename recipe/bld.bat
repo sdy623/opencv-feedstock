@@ -4,6 +4,22 @@ setlocal enabledelayedexpansion
 mkdir build
 cd build
 
+REM Copy CUDA video codec headers and libraries if CUDA_PATH is defined
+REM if defined CUDA_PATH (
+REM    echo Copying CUDA video codec headers and libraries...
+REM    copy "%CUDA_PATH%\include\cuviddec.h" %LIBRARY_INC%\cuviddec.h
+REM    copy "%CUDA_PATH%\include\nvcuvid.h" %LIBRARY_INC%\nvcuvid.h
+REM    copy "%CUDA_PATH%\include\nvEncodeAPI.h" %LIBRARY_INC%\nvEncodeAPI.h
+    
+REM    copy "%CUDA_PATH%\lib\x64\nvcuvid.lib" %LIBRARY_LIB%\nvcuvid.lib
+REM    copy "%CUDA_PATH%\lib\x64\nvencodeapi.lib" %LIBRARY_LIB%\nvencodeapi.lib
+    
+REM    set "ENABLE_CUDA=1"
+REM) else (
+REM    echo CUDA_PATH not defined, building without CUDA support
+REM    set "ENABLE_CUDA=0"
+REM)
+
 if "%qt_version%"=="5" set WITH_QT="-DWITH_QT=5"
 if "%qt_version%"=="6" set WITH_QT="-DWITH_QT=6"
 :REM hmaarrfk -- 2025/05
@@ -42,6 +58,31 @@ set UNIX_NUMPY_INCLUDE=%NUMPY_INCLUDE:\=/%
 set "pc=%LIBRARY_PREFIX%\lib\pkgconfig\harfbuzz.pc"
 findstr /R /V "^Requires\.private" "%pc%" | findstr /R /V "^Libs\.private" > harfbuzz.pc
 move /Y harfbuzz.pc "%pc%"
+
+REM Set CUDA-specific options based on whether CUDA_PATH is defined
+if "%ENABLE_CUDA%"=="1" (
+    set CUDA_OPTIONS=-DCUDA_FAST_MATH=1                                             ^
+    -DENABLE_FAST_MATH=1                                                            ^
+    -DWITH_CUDA=1                                                                   ^
+    -DWITH_CUBLAS=1                                                                 ^
+    -DWITH_CUDNN=1                                                                  ^
+    -DCUDA_ARCH_BIN="6.1 7.0 7.5 8.0 8.6 8.9 9.0 12.0"                              ^
+    -DCUDA_ARCH_PTX="12.0"                                                          ^
+    -DENABLE_CUDA_FIRST_CLASS_LANGUAGE=ON                                           ^
+    -DOPENCV_DNN_CUDA=ON                                                            ^
+    -DWITH_OPENGL=1                                                                 ^
+    -DWITH_OPENCL=1                                                                 ^
+    -DWITH_OPENCLAMDFFT=0                                                           ^
+    -DWITH_OPENCLAMDBLAS=0                                                          ^
+    -DWITH_OPENCL_D3D11_NV=1                                                        ^
+    -DOPENCV_ENABLE_NONFREE=ON
+) else (
+    set CUDA_OPTIONS=-DWITH_CUDA=0 ^
+    -DWITH_OPENCL=0                                                                 ^
+    -DWITH_OPENCLAMDFFT=0                                                           ^
+    -DWITH_OPENCLAMDBLAS=0                                                          ^
+    -DWITH_OPENCL_D3D11_NV=0
+)
 
 cmake -LAH -G "Ninja"                                                               ^
     -DCMAKE_CXX_STANDARD=17                                                         ^
@@ -83,12 +124,7 @@ cmake -LAH -G "Ninja"                                                           
     -DBUILD_JPEG=0                                                                  ^
     -DBUILD_WEBP=0                                                                  ^
     -DWITH_WEBP=1                                                                   ^
-    -DWITH_CUDA=0                                                                   ^
-    -DWITH_OPENCL=0                                                                 ^
-    -DWITH_OPENCLAMDFFT=0                                                           ^
-    -DWITH_OPENCLAMDBLAS=0                                                          ^
-    -DWITH_OPENCL_D3D11_NV=0                                                        ^
-    -DWITH_OPENVINO=1                                                               ^
+    %CUDA_OPTIONS%                                                                  ^
     -DWITH_1394=0                                                                   ^
     -DWITH_OPENNI=0                                                                 ^
     -DWITH_HDF5=1                                                                   ^
