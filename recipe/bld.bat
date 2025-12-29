@@ -1,31 +1,20 @@
 @echo ON
 setlocal enabledelayedexpansion
 
+:: Ensure conda's Python is used, not CUDA's python.bat
+set "PYTHON_EXE=%BUILD_PREFIX%\python.exe"
+if not exist "%PYTHON_EXE%" set "PYTHON_EXE=%PREFIX%\python.exe"
+
 mkdir build
 cd build
 
-REM Copy CUDA video codec headers and libraries if CUDA_PATH is defined
-REM if defined CUDA_PATH (
-REM    echo Copying CUDA video codec headers and libraries...
-REM    copy "%CUDA_PATH%\include\cuviddec.h" %LIBRARY_INC%\cuviddec.h
-REM    copy "%CUDA_PATH%\include\nvcuvid.h" %LIBRARY_INC%\nvcuvid.h
-REM    copy "%CUDA_PATH%\include\nvEncodeAPI.h" %LIBRARY_INC%\nvEncodeAPI.h
-    
-REM    copy "%CUDA_PATH%\lib\x64\nvcuvid.lib" %LIBRARY_LIB%\nvcuvid.lib
-REM    copy "%CUDA_PATH%\lib\x64\nvencodeapi.lib" %LIBRARY_LIB%\nvencodeapi.lib
-    
-REM    set "ENABLE_CUDA=1"
-REM) else (
-REM    echo CUDA_PATH not defined, building without CUDA support
-REM    set "ENABLE_CUDA=0"
-REM)
 
 if "%qt_version%"=="5" set WITH_QT="-DWITH_QT=5"
 if "%qt_version%"=="6" set WITH_QT="-DWITH_QT=6"
 :REM hmaarrfk -- 2025/05
 :REM Qt 6.9 seems to be injecting bad flags into the build process
 :REM https://github.com/conda-forge/qt-main-feedstock/issues/332
-if "%qt_version%"=="6" python -c "import os; p = os.path.join(os.environ['LIBRARY_PREFIX'], 'lib', 'cmake', 'Qt6Test', 'Qt6TestTargets.cmake'); lines = open(p).readlines(); open(p, 'w').writelines(l for l in lines if 'INTERFACE_COMPILE_DEFINITIONS' not in l)"
+if "%qt_version%"=="6" "%PYTHON_EXE%" -c "import os; p = os.path.join(os.environ['LIBRARY_PREFIX'], 'lib', 'cmake', 'Qt6Test', 'Qt6TestTargets.cmake'); lines = open(p).readlines(); open(p, 'w').writelines(l for l in lines if 'INTERFACE_COMPILE_DEFINITIONS' not in l)"
 if "%qt_version%"=="none" set WITH_QT="-DWITH_QT=0"
 
 for /F "tokens=1,2 delims=. " %%a in ("%PY_VER%") do (
@@ -50,8 +39,10 @@ set UNIX_SRC_DIR=%SRC_DIR:\=/%
 :: FFMPEG building requires pkgconfig
 set PKG_CONFIG_PATH=%UNIX_LIBRARY_PREFIX%/lib/pkgconfig
 
-for /F "delims=" %%i in ('python -c "import numpy; print(numpy.get_include())"') do set NUMPY_INCLUDE=%%i
+for /F "delims=" %%i in ('%PYTHON% -c "import numpy; print(numpy.get_include())"') do set NUMPY_INCLUDE=%%i
 set UNIX_NUMPY_INCLUDE=%NUMPY_INCLUDE:\=/%
+echo Numpy include dir: %NUMPY_INCLUDE%
+echo Unix-style Numpy include dir: %UNIX_NUMPY_INCLUDE%
 
 :: Remove the hard dependencies on glib-2 from harfbuzz
 :: https://github.com/conda-forge/harfbuzz-feedstock/pull/146
@@ -59,14 +50,45 @@ set "pc=%LIBRARY_PREFIX%\lib\pkgconfig\harfbuzz.pc"
 findstr /R /V "^Requires\.private" "%pc%" | findstr /R /V "^Libs\.private" > harfbuzz.pc
 move /Y harfbuzz.pc "%pc%"
 
-REM Set CUDA-specific options based on whether CUDA_PATH is defined
+REM Determine if CUDA is enabled based on cuda_compiler_version
+if not "%cuda_compiler_version%"=="" (
+    if not "%cuda_compiler_version%"=="None" (
+        set "ENABLE_CUDA=1"
+        
+        REM Copy CUDA Video Codec SDK files if CUDA_PATH is set
+        if defined CUDA_PATH (
+            echo Copying CUDA Video Codec SDK files from %CUDA_PATH%
+            if exist "%CUDA_PATH%\include\cuviddec.h" (
+                copy "%CUDA_PATH%\include\cuviddec.h" "%BUILD_PREFIX%\cuviddec.h"
+                copy "%CUDA_PATH%\include\nvcuvid.h" "%BUILD_PREFIX%\nvcuvid.h"
+                copy "%CUDA_PATH%\include\nvEncodeAPI.h" "%BUILD_PREFIX%\nvEncodeAPI.h"
+
+                copy "%CUDA_PATH%\include\cuviddec.h" "%LIBRARY_INC%\cuviddec.h"
+                copy "%CUDA_PATH%\include\nvcuvid.h" "%LIBRARY_INC%\nvcuvid.h"
+                copy "%CUDA_PATH%\include\nvEncodeAPI.h" "%LIBRARY_INC%\nvEncodeAPI.h"
+
+                copy "%CUDA_PATH%\include\cuviddec.h" "%LIBRARY_PREFIX%\cuviddec.h"
+                copy "%CUDA_PATH%\include\nvcuvid.h" "%LIBRARY_PREFIX%\nvcuvid.h"
+                copy "%CUDA_PATH%\include\nvEncodeAPI.h" "%LIBRARY_PREFIX%\nvEncodeAPI.h"
+            )
+            if exist "%CUDA_PATH%\lib\x64\nvcuvid.lib" (
+                copy "%CUDA_PATH%\lib\x64\nvcuvid.lib" "%LIBRARY_LIB%\nvcuvid.lib"
+                copy "%CUDA_PATH%\lib\x64\nvencodeapi.lib" "%LIBRARY_LIB%\nvencodeapi.lib"
+            )
+        )
+    )
+)
+
+REM Set CUDA-specific options based on whether CUDA is enabled
 if "%ENABLE_CUDA%"=="1" (
     set CUDA_OPTIONS=-DCUDA_FAST_MATH=1                                             ^
     -DENABLE_FAST_MATH=1                                                            ^
     -DWITH_CUDA=1                                                                   ^
     -DWITH_CUBLAS=1                                                                 ^
     -DWITH_CUDNN=1                                                                  ^
-    -DCUDA_ARCH_BIN="6.1 7.0 7.5 8.0 8.6 8.9 9.0 12.0"                              ^
+    -DWITH_NVCUVID=0                                                                ^
+    -DWITH_NVCUVENC=0                                                               ^
+    -DCUDA_ARCH_BIN="7.5 8.0 8.6 8.9 9.0 12.0"                                      ^
     -DCUDA_ARCH_PTX="12.0"                                                          ^
     -DENABLE_CUDA_FIRST_CLASS_LANGUAGE=ON                                           ^
     -DOPENCV_DNN_CUDA=ON                                                            ^
@@ -143,7 +165,6 @@ cmake -LAH -G "Ninja"                                                           
     -DPYTHON_INCLUDE_DIR=""                                                         ^
     -DPYTHON_PACKAGES_PATH=""                                                       ^
     -DPYTHON_LIBRARY=""                                                             ^
-    -DPYTHON_NUMPY_INCLUDE_DIRS=""                                                  ^
     -DBUILD_opencv_python2=0                                                        ^
     -DPYTHON2_EXECUTABLE=""                                                         ^
     -DPYTHON2_INCLUDE_DIR=""                                                        ^

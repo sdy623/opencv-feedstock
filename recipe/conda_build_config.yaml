@@ -8,3 +8,5 @@ qt_version:
 
 cuda_compiler_version:
   - 12.8  # [win]
+  - 12.9  # [win]
+  - none

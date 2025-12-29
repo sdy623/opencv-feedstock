@@ -18,7 +18,7 @@ def test_cuda_available():
     for i in range(cuda_count):
         cv2.cuda.setDevice(i)
         props = cv2.cuda.getDevice()
-        print(f"Device {i}: {cv2.cuda.getDeviceInfo(i)}")
+        print(f"Device {i}: {cv2.cuda.DeviceInfo(i)}")
     
     return True
 
@@ -58,31 +58,50 @@ def test_cuda_mat_operations():
         
         # Verify
         if np.allclose(cpu_mat, result):
-            print("✓ CUDA Mat upload/download test PASSED")
+            print("[PASS] CUDA Mat upload/download test PASSED")
             return True
         else:
-            print("✗ CUDA Mat upload/download test FAILED")
+            print("[FAIL] CUDA Mat upload/download test FAILED")
             return False
     except Exception as e:
-        print(f"✗ CUDA Mat operations failed: {e}")
+        print(f"[FAIL] CUDA Mat operations failed: {e}")
         return False
 
 def test_cuda_dnn():
     """Test if CUDA DNN backend is available"""
     try:
-        # Check available backends
-        backends = cv2.dnn.getAvailableBackends()
-        print(f"\nAvailable DNN backends: {backends}")
-        
-        has_cuda_backend = any('CUDA' in str(backend) for backend in backends)
-        if has_cuda_backend:
-            print("✓ CUDA DNN backend is available")
-            return True
-        else:
-            print("✗ CUDA DNN backend not found")
+        # Check if DNN_BACKEND_CUDA constant exists
+        if not hasattr(cv2.dnn, 'DNN_BACKEND_CUDA'):
+            print("[WARN] DNN_BACKEND_CUDA constant not available in this build")
             return False
+        
+        # Get available targets for CUDA backend
+        print("\nChecking DNN CUDA backend support...")
+        if hasattr(cv2.dnn, 'getAvailableTargets'):
+            targets = cv2.dnn.getAvailableTargets(cv2.dnn.DNN_BACKEND_CUDA)
+            print(f"Available DNN targets for CUDA backend: {targets}")
+            
+            # DNN_TARGET_CUDA = 6, DNN_TARGET_CUDA_FP16 = 7
+            has_cuda_target = any(t in [6, 7] for t in targets) if len(targets) > 0 else False
+            
+            if has_cuda_target:
+                print("[PASS] CUDA DNN backend and targets are available")
+                return True
+            else:
+                print("[FAIL] CUDA DNN backend exists but no CUDA targets available")
+                print("       This is normal if CUDA DNN support wasn't built")
+                return False
+        else:
+            # Fallback: just check if constants exist
+            print("getAvailableTargets() not available, checking constants...")
+            if hasattr(cv2.dnn, 'DNN_TARGET_CUDA'):
+                print("[PASS] CUDA DNN constants available")
+                return True
+            else:
+                print("[FAIL] CUDA DNN not available in this build")
+                return False
     except Exception as e:
-        print(f"✗ CUDA DNN test failed: {e}")
+        print(f"[FAIL] CUDA DNN test failed: {e}")
         return False
 
 def test_cuda_image_processing():
@@ -103,13 +122,13 @@ def test_cuda_image_processing():
         
         # Verify dimensions
         if result.shape == (480, 640):
-            print("✓ CUDA image processing test PASSED")
+            print("[PASS] CUDA image processing test PASSED")
             return True
         else:
-            print("✗ CUDA image processing test FAILED")
+            print("[FAIL] CUDA image processing test FAILED")
             return False
     except Exception as e:
-        print(f"✗ CUDA image processing failed: {e}")
+        print(f"[FAIL] CUDA image processing failed: {e}")
         return False
 
 def main():
@@ -146,13 +165,13 @@ def main():
     print("=" * 60)
     
     if passed == total:
-        print("✓ All CUDA tests PASSED!")
+        print("[PASS] All CUDA tests PASSED!")
         return 0
     elif passed > 0:
-        print("⚠ Some CUDA tests FAILED (but CUDA is partially working)")
+        print("[WARN] Some CUDA tests FAILED (but CUDA is partially working)")
         return 0  # Don't fail build if CUDA is detected but some tests fail
     else:
-        print("✗ All CUDA tests FAILED!")
+        print("[FAIL] All CUDA tests FAILED!")
         return 1
 
 if __name__ == '__main__':

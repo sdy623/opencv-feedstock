@@ -125,7 +125,7 @@ requirements:
     # Specify lgpl version of ffmpeg so that there are
     # no questions about the license of the resulting opencv
     # binary
-    - ffmpeg {{ ffmpeg }} lgpl_*
+    - ffmpeg {{ ffmpeg }} *
     - freetype
     - harfbuzz
     - hdf5
